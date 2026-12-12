@@ -241,9 +241,9 @@ async function createModeBoundaryRecipient(input: {
         executedTurns.push({ prompt: String(prompt), modeId: config.modeId });
       },
       onInterrupt: () => {
-        for (const gate of gates.values()) {
-          gate.release();
-        }
+        // Only the interrupted initial turn ends here. Releasing the held prompts too would
+        // let the interrupting turn finish the instant it starts and run the queue behind it.
+        gates.get(input.initialPrompt)?.release();
       },
       beforeTurnComplete: async (prompt) => {
         const text = String(prompt);
